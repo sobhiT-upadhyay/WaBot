@@ -13,7 +13,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Ensure Android SDK platform 34 and licenses
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          if [ ! -f "$ANDROID_HOME/platforms/android-34/android.jar" ]; then
+            "$SDKM" "platforms;android-34"
+          fi
       - name: Dual-flavor unit tests (plain JVM)
         run: tests/run_tests.sh "$ANDROID_HOME/platforms/android-34/android.jar"
       - name: Build cloud and offline debug APKs
