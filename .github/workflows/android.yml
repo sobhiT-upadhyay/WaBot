@@ -1,0 +1,33 @@
+name: android
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Dual-flavor unit tests (plain JVM)
+        run: tests/run_tests.sh "$ANDROID_HOME/platforms/android-34/android.jar"
+      - name: Build cloud and offline debug APKs
+        run: ./gradlew assembleCloudDebug assembleOfflineDebug --no-daemon
+      - name: Verify offline APK has zero network permissions
+        run: |
+          AAPT2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -r | head -n 1)"
+          if [ -z "$AAPT2" ]; then
+            echo "aapt2 not found under $ANDROID_HOME/build-tools" >&2
+            exit 1
+          fi
+          PERMS="$("$AAPT2" dump permissions app/build/outputs/apk/offline/debug/app-offline-debug.apk)"
+          echo "$PERMS"
+          if echo "$PERMS" | grep -qE 'android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE)'; then
+            echo "ERROR: Offline APK must not declare INTERNET/NETWORK permissions!" >&2
+            exit 1
+          fi

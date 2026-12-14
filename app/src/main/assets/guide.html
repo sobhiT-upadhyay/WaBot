@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>CalmPing Setup, Playbook &amp; Error Guide</title>
+<style>
+  :root {
+    --bg: #F7F4EE;
+    --card: #FDFBF7;
+    --raised: #EFE9DF;
+    --input: #F4EFE6;
+    --ink: #1F1B16;
+    --sec: #5E554A;
+    --muted: #665E53;
+    --line: rgba(31, 27, 22, 0.12);
+    --line-strong: rgba(31, 27, 22, 0.22);
+    --accent: #15803D;
+    --accent-text: #116631;
+    --accent-soft: #E7F3EC;
+    --warn: #B45309;
+    --warn-text: #92400E;
+    --warn-soft: #FEF3C7;
+    --danger: #DC2626;
+    --danger-text: #B91C1C;
+    --danger-soft: #FEE2E2;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0 auto;
+    padding: 18px 16px 44px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 68ch;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .subcard {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-top: 12px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 21px;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  h3 {
+    margin: 18px 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  p {
+    margin: 10px 0 6px;
+    color: var(--sec);
+  }
+  p:first-of-type { margin-top: 0; }
+  p:last-child { margin-bottom: 0; }
+  ul, ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: var(--sec);
+  }
+  li { margin-bottom: 8px; }
+  li:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 600; }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .nav a {
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .chip {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    vertical-align: baseline;
+  }
+  .chip-green { color: var(--accent-text); background: var(--accent-soft); }
+  .chip-warn  { color: var(--warn-text); background: var(--warn-soft); }
+  .chip-red   { color: var(--danger-text); background: var(--danger-soft); }
+  .chip-muted { color: var(--sec); background: var(--raised); }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    background: var(--input);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 6px;
+    color: var(--ink);
+  }
+  .step {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .step:first-of-type { padding-top: 4px; }
+  .step:last-of-type { border-bottom: 0; padding-bottom: 2px; }
+  .num {
+    flex: 0 0 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+  .step-desc { font-size: 14.5px; color: var(--sec); }
+  .callout {
+    background: var(--warn-soft);
+    border: 1px solid rgba(180, 83, 9, 0.25);
+    border-radius: 10px;
+    padding: 12px 13px;
+    font-size: 14px;
+    color: var(--ink);
+    margin-top: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--sec);
+  }
+  th { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  tr[id] { scroll-margin-top: 14px; }
+  .card[id], div[id] { scroll-margin-top: 14px; }
+  .foot {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 8px 4px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>CalmPing Setup, Playbook &amp; Error Guide</h1>
+  <p>CalmPing watches chat notifications, lets you set an honest Busy ETA, sends or drafts replies in your relationship tier, and immediately stops AI to alert you when your partner is stressed.</p>
+  <div class="nav">
+    <a href="#tabs">Four Tabs</a>
+    <a href="#setup">8/8 Setup</a>
+    <a href="#conflict-escalation">Conflict Guard</a>
+    <a href="#busy-eta">Busy ETA &amp; Modes</a>
+    <a href="#offline">Offline Model</a>
+    <a href="#oem-battery">OEM &amp; Background</a>
+    <a href="#errors">Error Index (WABOT_*)</a>
+  </div>
+</div>
+
+<div class="card" id="tabs">
+  <h2>Inside CalmPing (4 Workspace Tabs)</h2>
+  <ul>
+    <li><strong>Home:</strong> Live Partner Alerts, <strong>Needs Reply</strong> (1-tap <em>Send</em> / <em>Edit &amp; Send</em> / <em>Copy &amp; Open Chat</em>), While You Were Away reconnect card, Pause/Snooze controls, and <em>Busy Status</em>.</li>
+    <li><strong>People:</strong> Expandable <strong>Contacts</strong> cards with 5 relationship presets (<strong>Partner</strong>, <strong>Family</strong>, <strong>Friend</strong>, <strong>Work</strong>, <strong>Custom</strong>), reply modes, Schedule Override, Conflict Guard toggle, and Contacts Picker.</li>
+    <li><strong>Voice &amp; AI:</strong> Offline GGUF manager or Cloud model &amp; encrypted API keys, Monitored Apps, timing/keyword rules protected by a bottom Save bar, and the collapsible dry-run <em>Reply Preview</em> at the bottom.</li>
+    <li><strong>Activity:</strong> Filterable log (All, Sent, Drafts, Held, Blocked, Urgent), <em>Learned Style</em> inspector (delete individual rows), confidential-topic <em>Safety</em> rules + custom blocklist, tier-tagged <span class="code">.txt</span> import, and <span class="code">.wabk</span> backup.</li>
+  </ul>
+</div>
+
+<div class="card" id="setup">
+  <h2>1. First-Time Setup (<span class="chip chip-green">8/8</span> Checklist)</h2>
+  <p>Once all 8 checks pass, the Setup card automatically collapses into a compact badge on Home.</p>
+
+  <div class="step">
+    <div class="num">1</div>
+    <div class="step-body">
+      <div class="step-title">Notification access &rarr; Open</div>
+      <div class="step-desc">Enable <strong>CalmPing listener</strong> so Android delivers incoming chat notifications and Quick Reply handles.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">2</div>
+    <div class="step-body">
+      <div class="step-title">Draft notifications &rarr; Allow</div>
+      <div class="step-desc">Required on Android 13+ so Urgent Partner Alerts, Pending Queue drafts, and Auto-reply confirmations appear.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">3</div>
+    <div class="step-body">
+      <div class="step-title">Contacts access &rarr; Allow</div>
+      <div class="step-desc">Allows phone-number lookup, Contacts <em>Pick</em>, and merging phone numbers into existing chats for direct WhatsApp deep links.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">4</div>
+    <div class="step-body">
+      <div class="step-title">Battery optimization off &rarr; Unrestricted</div>
+      <div class="step-desc">Prevents Android from freezing background replies while the screen is locked.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">5</div>
+    <div class="step-body">
+      <div class="step-title">AI Model or Busy Template ready</div>
+      <div class="step-desc">Either load an Offline <span class="code">.gguf</span> / Cloud API key in <strong>Voice &amp; AI</strong>, OR turn on <strong>Busy template fallback</strong> with a <em>Busy note</em> contact (runs with zero AI!).</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">6</div>
+    <div class="step-body">
+      <div class="step-title">Listener service connected &rarr; Rebind if disconnected</div>
+      <div class="step-desc">Verifies Android bound <span class="code">WaListenerService</span>. CalmPing automatically rebinds in the background without an always-on banner; tap <strong>Rebind</strong> on Home, enable <strong>Autostart</strong>, or enable <strong>Persistent background notification</strong> in Voice &amp; AI if your OEM kills closed tasks.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">7</div>
+    <div class="step-body">
+      <div class="step-title">Add at least one contact (People tab)</div>
+      <div class="step-desc">Groups are always ignored automatically.</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="num">8</div>
+    <div class="step-body">
+      <div class="step-title">Turn off "Pause all replies"</div>
+      <div class="step-desc">Fresh installs stay <span class="chip chip-red">Paused</span> until you are ready.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Android 13–15 Sideload Note ("Restricted setting"):</strong> If Notification Access is greyed out after sideloading an APK, tap <strong>Allow Restricted Settings</strong> on Home (or open <em>Phone Settings &rarr; Apps &rarr; CalmPing</em>), tap <strong>&vellip;</strong> (top-right) &rarr; <strong>Allow restricted settings</strong>, then return and enable Notification Access.
+  </div>
+</div>
+
+<div class="card" id="conflict-escalation">
+  <h2>2. Partner Conflict Escalation Guard &amp; DND Bypass</h2>
+  <p>Designed so your partner never gets an awkward bot reply during an argument or emergency:</p>
+  <ul>
+    <li><strong>Instant distress detection:</strong> Built-in bilingual English + Hinglish cues (e.g. <em>urgent, hospital, crying, breakup, tabiyat, bimar, ro rahi/raha, phone utha, kaha ho</em>) plus your custom keywords in <strong>Voice &amp; AI &rarr; Partner urgency keywords</strong>.</li>
+    <li><strong>Repeated check-ins:</strong> Sending 3 or more separate messages spaced at least 10 seconds apart within 3 minutes automatically escalates (quick multi-line bursts under 10s coalesce cleanly into 1 turn).</li>
+    <li><strong>What happens when escalated:</strong> AI stops immediately for that contact for <strong>30 minutes</strong>, zero auto-text is sent, a red <em>Partner Alert</em> pins to Home, and a high-priority notification rings &mdash; even bypassing <strong>Do Not Disturb</strong> once you grant DND access on Home.</li>
+    <li><strong>Early resume:</strong> Opening the chat manually on your phone or tapping <strong>Resume AI</strong> clears the 30-minute lock immediately.</li>
+  </ul>
+</div>
+
+<div class="card" id="busy-eta">
+  <h2>3. Busy Status, Reply Modes &amp; Needs Reply</h2>
+  <ul>
+    <li><strong>Busy Status (Home):</strong> Tap a reason (<em>In a meeting, Driving, At work, Sleeping, Custom</em>) and duration (<em>30m, 1h, 2h, Pick time</em>). CalmPing shares this exact honest status without inventing excuses, and shows a <strong>While You Were Away</strong> card on Home when your busy window ends.</li>
+    <li><strong>Draft vs Auto-send vs Busy note vs Alert-only:</strong>
+      <br><span class="chip chip-muted">Draft</span> holds suggested replies in notifications + Needs Reply until you tap Send or Edit.
+      <br><span class="chip chip-green">Auto-send</span> always replies after burst grouping (2–6s) and delay (0–8s), using AI, Busy Status, or an honest Hinglish/English fallback — stopping into <strong>Needs Reply</strong> only for confidential data (OTPs, bank/UPI/card details, Aadhaar/PAN, custom blocklist) or active Conflict Guard. Partner contacts default <span class="code">(auto-reply)</span> prefix ON.
+      <br><span class="chip chip-green">Busy note</span> sends an immediate zero-AI Busy Status reply even on 4 GB phones.
+      <br><span class="chip chip-warn">Alert-only</span> always raises a notification for personal attention.</li>
+    <li><strong>Needs Reply fallback:</strong> If you cleared a WhatsApp notification before tapping Send, the item stays in Home's <strong>Needs Reply</strong> with <strong>Copy &amp; Open Chat</strong> + <strong>Mark as Sent</strong> (which still trains good/bad examples!).</li>
+  </ul>
+</div>
+
+<div class="card" id="offline">
+  <h2>4. Offline Model Guide &amp; Hinglish Tips</h2>
+  <p><strong>CalmPing Offline</strong> (<span class="code">com.sobhit.wabot.offline</span>) has <strong>zero Internet permission</strong> and zero network code. Chats never leave your device, and you can store multiple <span class="code">.gguf</span> models and tap pills in <strong>Voice &amp; AI</strong> to switch between them.</p>
+  <ul>
+    <li><strong>Qwen 2.5 0.5B (469 MB):</strong> Recommended on 4–6 GB RAM phones and fastest for Auto-send without Android killing background memory.</li>
+    <li><strong>Qwen 2.5 1.5B (1.04 GB):</strong> Stronger Hinglish phrasing; best on 6 GB+ RAM devices or Draft mode.</li>
+    <li><strong>GPT 3B — GPT-5 Distill (1.9 GB):</strong> Richer English &amp; conversational nuance distilled from GPT-5 chat responses; recommended on 8 GB+ RAM devices.</li>
+    <li><strong>Better Hinglish &amp; Relationship Separation:</strong> Import a 1-on-1 <span class="code">.txt</span> export in <strong>Activity &rarr; Backup</strong> under the matching tier (<em>Partner</em> vs <em>Family</em> vs <em>Friend</em> vs <em>Work</em>), add a short Contact <strong>Tone note</strong>, and test any change safely with the collapsible <strong>Reply Preview</strong> at the bottom of Voice &amp; AI before going live.</li>
+  </ul>
+</div>
+
+<div class="card" id="oem-battery">
+  <h2>5. OEM Background Reliability &amp; Notification Settings</h2>
+  <ul>
+    <li><strong>Clean notification shade + OEM keep-alive:</strong> The always-on background banner (<strong>Persistent background notification</strong> in <strong>Voice &amp; AI</strong>) is <strong>Off by default</strong> while Android's system notification listener stays bound and auto-rebinds in the background. Only turn that switch on if a strict phone OEM still kills CalmPing after closing the app.</li>
+    <li>On Xiaomi / HyperOS / Vivo: also enable <strong>Autostart</strong> via <strong>Autostart / App Info</strong> (or Android App Info), enable <strong>Display pop-up windows while running in the background</strong> under <em>App Info &rarr; Other permissions</em>, set Battery to <strong>Unrestricted / No restrictions</strong>, and lock CalmPing in Recent Apps so Android/HyperOS allows background Quick Reply delivery.</li>
+    <li>Ensure WhatsApp/Telegram/Instagram have <strong>message preview text</strong> enabled in Android Notifications so quick-reply actions are exposed.</li>
+  </ul>
+</div>
+
+<div class="card" id="errors">
+  <h2>6. Error Code Reference (<span class="code">WABOT_*</span>)</h2>
+  <table>
+    <tr><th>Code</th><th>Cause &amp; Resolution</th></tr>
+    <tr id="WABOT_KEYSTORE_WRITE_FAILED"><td><span class="code">WABOT_KEYSTORE_WRITE_FAILED</span></td><td>Android Keystore could not encrypt your API key. Unlock device screen lock (PIN/biometric enabled), reboot once, and save the key again.</td></tr>
+    <tr id="WABOT_KEYSTORE_READ_FAILED"><td><span class="code">WABOT_KEYSTORE_READ_FAILED</span></td><td>Stored key ciphertext could not be decrypted (common after OS lock reset or backup restore onto a new keystore). Re-enter the API key or tap Clear in Voice &amp; AI.</td></tr>
+    <tr id="WABOT_PARTIAL_SEND"><td><span class="code">WABOT_PARTIAL_SEND</span></td><td>Line 1 of a multi-line reply sent, then Android cleared the RemoteInput before remaining lines. Unsent lines are saved in Needs Reply &rarr; use Copy &amp; Open Chat.</td></tr>
+    <tr id="WABOT_INVALID_SETTING"><td><span class="code">WABOT_INVALID_SETTING</span></td><td>A timing or rate-limit field is outside bounds (Hold 0–3600s, Burst 2–6s, Delay 0–8s, Per-contact 1+, Total 1+). Fix the flagged field before saving.</td></tr>
+    <tr id="WABOT_CLOUD_MODEL_NOT_FOUND"><td><span class="code">WABOT_CLOUD_MODEL_NOT_FOUND</span></td><td>Provider returned HTTP 400/404 for the configured Model ID. Open Voice &amp; AI &rarr; Model ID and click <strong>Reset to default</strong> or update the model name.</td></tr>
+    <tr id="WABOT_CLOUD_AUTH"><td><span class="code">WABOT_CLOUD_AUTH</span></td><td>Provider returned HTTP 401/403. Check API key permissions/billing or re-save a fresh key.</td></tr>
+    <tr id="WABOT_CLOUD_RATE_LIMIT"><td><span class="code">WABOT_CLOUD_RATE_LIMIT</span></td><td>Provider returned HTTP 429 quota/rate limit. Enable Fallback with a secondary provider key or switch to Busy note / higher delay.</td></tr>
+    <tr id="WABOT_CLOUD_UPSTREAM"><td><span class="code">WABOT_CLOUD_UPSTREAM</span></td><td>Provider returned HTTP 5xx server error or transient outage. CalmPing falls back automatically in Auto-send, or queues the message in Needs Reply.</td></tr>
+    <tr id="WABOT_LLM_EMPTY_RESPONSE"><td><span class="code">WABOT_LLM_EMPTY_RESPONSE</span></td><td>Cloud or local GGUF model returned empty text. Retry or check prompt length / model selection.</td></tr>
+    <tr id="WABOT_FGS_START_FAILED"><td><span class="code">WABOT_FGS_START_FAILED</span></td><td>Android 12–15 blocked starting the foreground service from background. Set Battery = Unrestricted, enable Autostart, then tap <strong>Retry</strong> on Home or reopen CalmPing.</td></tr>
+    <tr id="WABOT_LOCAL_OOM"><td><span class="code">WABOT_LOCAL_OOM</span></td><td>On-device GGUF model ran out of native RAM. Import the <strong>0.5B Qwen</strong> model instead of 1.5B, close heavy apps, or use Busy note mode.</td></tr>
+    <tr id="WABOT_WORKER_CRASH"><td><span class="code">WABOT_WORKER_CRASH</span></td><td>Unexpected internal worker exception prevented completion. Check Activity log details; Needs Reply retains your item safely.</td></tr>
+    <tr id="WABOT_LOCAL_BUSY"><td><span class="code">WABOT_LOCAL_BUSY</span></td><td>Reply Preview paused because a live chat message is currently using the local GGUF engine. Wait a few seconds and retry.</td></tr>
+    <tr id="WABOT_BACKUP_BAD_PASSPHRASE"><td><span class="code">WABOT_BACKUP_BAD_PASSPHRASE</span></td><td>Incorrect passphrase or tampered AES-GCM tag on <span class="code">.wabk</span> restore. Re-enter the exact export passphrase.</td></tr>
+    <tr id="WABOT_BACKUP_CORRUPT"><td><span class="code">WABOT_BACKUP_CORRUPT</span></td><td>Invalid <span class="code">.wabk</span> header, truncated file, malformed JSON payload, or size &gt; 25 MB limit. Export a fresh backup.</td></tr>
+    <tr id="WABOT_BACKUP_IO"><td><span class="code">WABOT_BACKUP_IO</span></td><td>Android Storage Access Framework stream or atomic file swap failed. Verify storage free space and file permissions.</td></tr>
+    <tr id="WABOT_IPC_EXPIRED"><td><span class="code">WABOT_IPC_EXPIRED</span></td><td>The Android notification quick-reply token expired, was blocked, or was swiped away. Use <strong>Copy &amp; Open Chat</strong> in Needs Reply.</td></tr>
+    <tr id="WABOT_IPC_TIMEOUT"><td><span class="code">WABOT_IPC_TIMEOUT</span></td><td>Android/OEM delayed or blocked delivering the background Quick Reply within 5 seconds (common on Xiaomi/HyperOS without <em>Autostart</em>, <em>Battery = Unrestricted</em>, and <em>Display pop-up windows while running in the background</em>). CalmPing automatically saves the unsent reply in Needs Reply &rarr; tap <strong>App Permissions</strong> to allow background permissions, or <strong>Copy &amp; Open Chat</strong>.</td></tr>
+    <tr id="WABOT_IMPORT_NO_MESSAGES"><td><span class="code">WABOT_IMPORT_NO_MESSAGES</span></td><td>Parsed WhatsApp <span class="code">.txt</span> found 0 replies matching your entered display name. Copy your exact sender name from the list shown in the dialog (e.g. without extra spaces) and export "Without Media".</td></tr>
+    <tr id="WABOT_INTENT_UNAVAILABLE"><td><span class="code">WABOT_INTENT_UNAVAILABLE</span></td><td>No Android app found to handle the contacts picker, document picker, or deep link on this device/profile.</td></tr>
+    <tr id="WABOT_QUEUE_CORRUPT"><td><span class="code">WABOT_QUEUE_CORRUPT</span></td><td>Queue storage file failed validation; corrupt queue entries were isolated so CalmPing continues safely.</td></tr>
+    <tr id="WABOT_TEST_NO_ANDROID_JAR"><td><span class="code">WABOT_TEST_NO_ANDROID_JAR</span></td><td>Developer test runner error: pass <span class="code">android.jar</span> path or set <span class="code">ANDROID_HOME</span> / <span class="code">local.properties</span>.</td></tr>
+    <tr id="WABOT_TEST_ASSERTION_FAILED"><td><span class="code">WABOT_TEST_ASSERTION_FAILED</span></td><td>Pure-JVM logic test failure reported by <span class="code">LogicTest</span>.</td></tr>
+  </table>
+  <div class="foot">CalmPing offline documentation &middot; stays stored locally on your device</div>
+</div>
+
+</body>
+</html>
